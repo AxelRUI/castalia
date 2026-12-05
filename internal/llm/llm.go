@@ -112,7 +112,13 @@ func (c command) Complete(ctx context.Context, prompt string) (string, error) {
 	cmd.Stdin = strings.NewReader(prompt)
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
+	// Without WaitDelay, a killed shim (npx, .cmd) can leave a child holding
+	// the pipes open and Run would block past the deadline.
+	cmd.WaitDelay = 5 * time.Second
 	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return "", fmt.Errorf("LLM command %q timed out or was cancelled: %w", c.argv[0], ctx.Err())
+		}
 		return "", fmt.Errorf("LLM command %q failed: %w: %s", c.argv[0], err, strings.TrimSpace(errb.String()))
 	}
 	return out.String(), nil

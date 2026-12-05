@@ -50,6 +50,14 @@ func TestSuggestNormalizesTagsAndDropsUnknownIDs(t *testing.T) {
 	}
 }
 
+func TestSuggestErrorsWhenEveryIDIsUnknown(t *testing.T) {
+	es := []entry.Entry{{ID: "a", Title: "A", Kind: "rule"}}
+	_, err := Suggest(context.Background(), fake{reply: `{"ghost":["x"]}`}, es, nil)
+	if err == nil || !strings.Contains(err.Error(), "ghost") {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func newPkgWithEntry(t *testing.T) (*pkg.Package, string) {
 	t.Helper()
 	testutil.IsolateGit(t)

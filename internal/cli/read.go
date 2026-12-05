@@ -141,4 +141,3 @@ func newContextCmd() *cobra.Command {
 		},
 	}
 }
-

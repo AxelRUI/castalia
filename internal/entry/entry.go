@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
 	"strings"
 	"time"
@@ -47,7 +48,9 @@ func Parse(data []byte) (Entry, error) {
 		return Entry{}, errors.New("unterminated frontmatter (missing closing ---)")
 	}
 	var e Entry
-	if err := yaml.Unmarshal([]byte(front), &e); err != nil {
+	dec := yaml.NewDecoder(strings.NewReader(front))
+	dec.KnownFields(true) // a typo like "scopes:" must not silently make the entry global
+	if err := dec.Decode(&e); err != nil && !errors.Is(err, io.EOF) {
 		return Entry{}, fmt.Errorf("invalid frontmatter: %w", err)
 	}
 	e.Body = strings.TrimLeft(body, "\n")

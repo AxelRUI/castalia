@@ -24,13 +24,26 @@ func Available() error {
 
 func (r Repo) raw(args ...string) ([]byte, error) {
 	cmd := exec.Command("git", append([]string{"-C", r.Dir}, args...)...)
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	cmd.Env = cleanEnv()
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	if err := cmd.Run(); err != nil {
 		return nil, fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(errb.String()))
 	}
 	return out.Bytes(), nil
+}
+
+// cleanEnv drops the variables git hooks export, so a call made from a hook of
+// the project repo cannot be redirected into it.
+func cleanEnv() []string {
+	drop := map[string]bool{"GIT_DIR": true, "GIT_WORK_TREE": true, "GIT_INDEX_FILE": true, "GIT_OBJECT_DIRECTORY": true, "GIT_COMMON_DIR": true}
+	var env []string
+	for _, kv := range os.Environ() {
+		if k, _, _ := strings.Cut(kv, "="); !drop[strings.ToUpper(k)] {
+			env = append(env, kv)
+		}
+	}
+	return append(env, "GIT_TERMINAL_PROMPT=0")
 }
 
 // Run executes git in the repo and returns stdout without trailing newlines.
@@ -75,8 +88,15 @@ func (r Repo) Commit(msg string, paths ...string) (bool, error) {
 	if err != nil || staged == "" {
 		return false, err
 	}
-	// Fallback identity so commits work on machines with no git config.
-	_, err = r.Run("-c", "user.name=castalia", "-c", "user.email=castalia@localhost", "commit", "-q", "-m", msg)
+	args := []string{"commit", "-q", "-m", msg}
+	// Fallback identity only when git has none, so real authors are kept.
+	if name, _ := r.Run("config", "user.name"); name == "" {
+		args = append([]string{"-c", "user.name=castalia"}, args...)
+	}
+	if email, _ := r.Run("config", "user.email"); email == "" {
+		args = append([]string{"-c", "user.email=castalia@localhost"}, args...)
+	}
+	_, err = r.Run(args...)
 	return err == nil, err
 }
 

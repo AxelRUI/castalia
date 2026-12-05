@@ -64,8 +64,10 @@ func Suggest(ctx context.Context, p llm.Provider, entries []entry.Entry, vocab [
 		return nil, fmt.Errorf("the model returned invalid JSON: %w", err)
 	}
 	out := map[string][]string{}
+	var unknown []string
 	for id, tags := range raw {
 		if !known[id] {
+			unknown = append(unknown, id)
 			continue
 		}
 		seen := map[string]bool{}
@@ -75,6 +77,10 @@ func Suggest(ctx context.Context, p llm.Provider, entries []entry.Entry, vocab [
 				out[id] = append(out[id], n)
 			}
 		}
+	}
+	if len(out) == 0 && len(unknown) > 0 {
+		sort.Strings(unknown)
+		return nil, fmt.Errorf("the model returned tags only for unknown ids: %s", strings.Join(unknown, ", "))
 	}
 	return out, nil
 }

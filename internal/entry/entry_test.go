@@ -43,6 +43,20 @@ func TestParseAcceptsCRLF(t *testing.T) {
 	}
 }
 
+func TestParseRejectsUnknownFrontmatterKey(t *testing.T) {
+	data := `---
+id: a
+title: A
+kind: rule
+scopes: [apps/**]
+---
+body
+`
+	if _, err := Parse([]byte(data)); err == nil || !strings.Contains(err.Error(), "scopes") {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestValidateRejectsBadID(t *testing.T) {
 	for _, id := range []string{"Billing", "a_b", "-a", "a--b", ""} {
 		e := sample()

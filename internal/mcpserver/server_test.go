@@ -106,10 +106,11 @@ func TestGetUnknownIDReturnsToolError(t *testing.T) {
 func TestEmptyPackageIndexIsEmptyNotError(t *testing.T) {
 	p := newPkg(t)
 	cs := session(t, p, "")
-	for _, tool := range []string{"index", "search"} {
-		if _, isErr := call(t, cs, tool, map[string]any{"query": "x"}); isErr {
-			t.Errorf("%s on an empty package must not be an error", tool)
-		}
+	if _, isErr := call(t, cs, "index", map[string]any{}); isErr {
+		t.Error("index on an empty package must not be an error")
+	}
+	if _, isErr := call(t, cs, "search", map[string]any{"query": "x"}); isErr {
+		t.Error("search on an empty package must not be an error")
 	}
 }
 

@@ -52,7 +52,7 @@ func TestDuplicateIDsAreErrors(t *testing.T) {
 	testutil.Write(t, p.Dir, "entries/a.md", body)
 	testutil.Write(t, p.Dir, "entries/b.md", body)
 	fs := run(t, p)
-	if !check.HasErrors(fs) || !find(fs, "b.md", "duplicate") {
+	if !check.HasErrors(fs) || !find(fs, "b.md", "match its id") {
 		t.Fatalf("findings: %+v", fs)
 	}
 }

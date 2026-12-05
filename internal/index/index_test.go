@@ -76,6 +76,18 @@ func TestLoadReportsDuplicateIDs(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsFileNameThatDiffersFromID(t *testing.T) {
+	dir := fixture(t)
+	testutil.Write(t, dir, "entries/foo.md", string(entry.Entry{ID: "bar", Title: "Bar", Kind: "rule"}.Marshal()))
+	idx, problems := load(t, dir)
+	if len(problems) != 1 || problems[0].File != "foo.md" {
+		t.Fatalf("problems: %+v", problems)
+	}
+	if _, ok := idx.Get("bar"); ok {
+		t.Fatal("mismatched entry must not be served")
+	}
+}
+
 func TestEmptyPackageReturnsEmptyIndex(t *testing.T) {
 	for _, dir := range []string{t.TempDir(), func() string {
 		d := t.TempDir()

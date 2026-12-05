@@ -53,6 +53,8 @@ func Load(src Source) (*Index, []Problem, error) {
 		if err == nil {
 			if _, dup := idx.byID[e.ID]; dup {
 				err = fmt.Errorf("duplicate id %q", e.ID)
+			} else if r.File != e.ID+".md" {
+				err = fmt.Errorf("file name must match its id: expected %s.md", e.ID)
 			}
 		}
 		if err != nil {

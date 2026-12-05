@@ -1,6 +1,7 @@
 package gitx_test
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -62,5 +63,34 @@ func TestLsFilesExcludesIgnored(t *testing.T) {
 	all := strings.Join(files, ",")
 	if !strings.Contains(all, "kept.txt") || strings.Contains(all, "ignored.txt") {
 		t.Fatalf("unexpected files: %v", files)
+	}
+}
+
+func TestCommitKeepsConfiguredIdentity(t *testing.T) {
+	r := testutil.NewRepo(t)
+	r.Run("config", "user.name", "Real Author")
+	r.Run("config", "user.email", "real@example.com")
+	testutil.Write(t, r.Dir, "a.txt", "a")
+	r.Commit("a")
+	if got, _ := r.Run("log", "-1", "--format=%an"); got != "Real Author" {
+		t.Fatalf("author = %q", got)
+	}
+}
+
+func TestCommitFallsBackToCastaliaIdentity(t *testing.T) {
+	r := testutil.NewRepo(t)
+	testutil.Write(t, r.Dir, "a.txt", "a")
+	r.Commit("a")
+	if got, _ := r.Run("log", "-1", "--format=%an"); got != "castalia" {
+		t.Fatalf("author = %q", got)
+	}
+}
+
+func TestInheritedGitDirDoesNotRedirectCommands(t *testing.T) {
+	other := testutil.NewRepo(t)
+	r := testutil.NewRepo(t)
+	t.Setenv("GIT_DIR", filepath.Join(other.Dir, ".git"))
+	if got, err := r.Run("rev-parse", "--git-dir"); err != nil || got != ".git" {
+		t.Fatalf("got %q, %v", got, err)
 	}
 }

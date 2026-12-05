@@ -97,6 +97,16 @@ func TestHelperProcess(t *testing.T) {
 	os.Exit(0)
 }
 
+func TestCommandProviderReportsCancellation(t *testing.T) {
+	t.Setenv("CASTALIA_HELPER", "1")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	p := NewCommand([]string{os.Args[0], "-test.run=TestHelperProcess"})
+	if _, err := p.Complete(ctx, "x"); err == nil || !strings.Contains(err.Error(), "timed out or was cancelled") {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestCommandProviderPipesStdin(t *testing.T) {
 	t.Setenv("CASTALIA_HELPER", "1")
 	p := NewCommand([]string{os.Args[0], "-test.run=TestHelperProcess"})

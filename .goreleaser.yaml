@@ -1,0 +1,39 @@
+version: 2
+project_name: castalia
+
+# Two builds from the same main: the full name and the short alias `castl`.
+builds:
+  - id: castalia
+    main: ./cmd/castalia
+    binary: castalia
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - {goos: windows, goarch: arm64}
+    ldflags:
+      - -s -w -X github.com/axelrui/castalia/internal/version.tag={{ .Version }}
+  - id: castl
+    main: ./cmd/castalia
+    binary: castl
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - {goos: windows, goarch: arm64}
+    ldflags:
+      - -s -w -X github.com/axelrui/castalia/internal/version.tag={{ .Version }}
+
+archives:
+  - ids: [castalia, castl]
+    name_template: "castalia_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  disable: true

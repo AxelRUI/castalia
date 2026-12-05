@@ -29,7 +29,8 @@ func NewRootCmd() *cobra.Command {
 	root.AddCommand(
 		newInitCmd(), newNewCmd(), newListCmd(), newShowCmd(),
 		newContextCmd(), newCheckCmd(), newSaveCmd(), newReleaseCmd(),
-		newMCPCmd(), newExportCmd(),
+		newMCPCmd(), newExportCmd(), newConfigCmd(), newTagsCmd(),
+		newOpenCmd(), newEditorCmd(),
 	)
 	return root
 }

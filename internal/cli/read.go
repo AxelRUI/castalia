@@ -49,6 +49,13 @@ func newListCmd() *cobra.Command {
 					rows = append(rows, index.Summary{ID: e.ID, Title: e.Title, Kind: e.Kind, Tags: e.Tags, Scope: e.Scope})
 				}
 			}
+			if isTerminal() && len(rows) > 0 {
+				pick := make([][2]string, len(rows))
+				for i, r := range rows {
+					pick[i] = [2]string{r.ID, "[" + r.Kind + "] " + r.Title}
+				}
+				return pickAndOpen(cmd, p, pick)
+			}
 			tw := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 4, 2, ' ', 0)
 			for _, r := range rows {
 				sc := "global"

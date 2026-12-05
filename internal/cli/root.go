@@ -28,7 +28,8 @@ func NewRootCmd() *cobra.Command {
 	})
 	root.AddCommand(
 		newInitCmd(), newNewCmd(), newListCmd(), newShowCmd(),
-		newContextCmd(), newCheckCmd(),
+		newContextCmd(), newCheckCmd(), newSaveCmd(), newReleaseCmd(),
+		newMCPCmd(), newExportCmd(),
 	)
 	return root
 }

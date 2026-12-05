@@ -26,6 +26,10 @@ func NewRootCmd() *cobra.Command {
 			fmt.Fprintf(cmd.OutOrStdout(), "castalia %s\n", version.String())
 		},
 	})
+	root.AddCommand(
+		newInitCmd(), newNewCmd(), newListCmd(), newShowCmd(),
+		newContextCmd(), newCheckCmd(),
+	)
 	return root
 }
 
